@@ -48,10 +48,10 @@ def plot_temporal_evolution_of_governance(
     edges = network.edges()
     if normalize:
         label = "Share of links\nin Community"
-        filename = "timeseries_governance_relative.jpg"
+        filename = "timeseries_governance_relative.tiff"
     else:
         label = "Number of links\nin Community"
-        filename = "timeseries_governance_absolute.jpg"
+        filename = "timeseries_governance_absolute.tiff"
 
     for i, community in enumerate(communities):
         in_community = edges["from"].isin(community) & edges["to"].isin(community)
@@ -73,16 +73,24 @@ def plot_temporal_evolution_of_governance(
         else:
             norm = 1
 
-        flatax[i].plot(timeseries.index, timeseries.S / norm, label="Secular", c=colors[i])
         flatax[i].plot(
-            timeseries.index, timeseries.R / norm, label="Religious", c=colors[i], ls="--"
+            timeseries.index, timeseries.S / norm, label="Secular", c=colors[i]
+        )
+        flatax[i].plot(
+            timeseries.index,
+            timeseries.R / norm,
+            label="Religious",
+            c=colors[i],
+            ls="--",
         )
         hide_and_move_axis(flatax[i])
 
     flatax[i].legend(fontsize=8)
 
     for ax in axarr[1, :]:
-        ax.set_xticks(range(1100, 1550, 100), range(1100, 1550, 100), rotation=90, size=6)
+        ax.set_xticks(
+            range(1100, 1550, 100), range(1100, 1550, 100), rotation=90, size=6
+        )
         ax.set_xlabel("Year")
 
     for ax in axarr[:, 0]:
@@ -173,7 +181,7 @@ def plot_pooled_sample(
         bbox_to_anchor=(0.5, 0.015),
     )
     fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.17, wspace=0.0)
-    fig.savefig(Path(output_folder) / "communities.pdf", bbox_inches="tight")
+    fig.savefig(Path(output_folder) / "communities.tiff", bbox_inches="tight", dpi=400)
 
 
 def governing_parties_histograms(network: WeightedNetwork, output_folder: Path) -> None:
@@ -205,7 +213,7 @@ def governing_parties_histograms(network: WeightedNetwork, output_folder: Path) 
     axarr[0, 0].set_ylabel("Share of years\nwith governing party")
     axarr[1, 0].set_ylabel("Share of years\nwith governing party")
     fig.tight_layout()
-    fig.savefig(Path(output_folder) / "governing_parties.jpg", dpi=400)
+    fig.savefig(Path(output_folder) / "governing_parties.tiff", dpi=400)
 
 
 def plot_temporal_network_statistics(
@@ -235,7 +243,10 @@ def plot_temporal_network_statistics(
 
     non_boundary_years = ((years - 1) % 50) != 0
     significant_changes = hamming_distance > hamming_threshold
-    print("Years with significant changes:", years[non_boundary_years & significant_changes])
+    print(
+        "Years with significant changes:",
+        years[non_boundary_years & significant_changes],
+    )
 
     axarr[0].plot(years, average_degree, c=flatuicolors.wetasphalt)
     axarr[1].plot(
@@ -254,7 +265,7 @@ def plot_temporal_network_statistics(
     axarr[0].set_ylabel("Average Degree")
     axarr[1].set_ylabel("No. links that change")
     fig.tight_layout()
-    fig.savefig(Path(output_folder) / "temporal_evolution.png", dpi=400)
+    fig.savefig(Path(output_folder) / "temporal_evolution.tiff", dpi=400)
 
 
 def get_shared_status(network: WeightedNetwork) -> pd.DataFrame:
@@ -277,10 +288,14 @@ def get_shared_status(network: WeightedNetwork) -> pd.DataFrame:
         )
 
     shared_status = pd.concat(frames)
-    shared_status["co-occur"] = (shared_status.Juden_x & shared_status.Juden_y).astype(bool)
+    shared_status["co-occur"] = (shared_status.Juden_x & shared_status.Juden_y).astype(
+        bool
+    )
     shared_status["coherence"] = shared_status.Juden_x == shared_status.Juden_y
     shared_status["fromto"] = (
-        shared_status["PlaceID_x"].astype(str) + "_" + shared_status["PlaceID_y"].astype(str)
+        shared_status["PlaceID_x"].astype(str)
+        + "_"
+        + shared_status["PlaceID_y"].astype(str)
     )
     return shared_status
 
@@ -322,7 +337,10 @@ def compute_shared_status_randomization(
     pair_stats = pair_stats[pair_stats["count"] > min_values]
     all_places = np.unique(
         np.concatenate(
-            [shared_status_df["PlaceID_x"].unique(), shared_status_df["PlaceID_y"].unique()]
+            [
+                shared_status_df["PlaceID_x"].unique(),
+                shared_status_df["PlaceID_y"].unique(),
+            ]
         )
     )
 
@@ -333,9 +351,9 @@ def compute_shared_status_randomization(
             places: Place identifiers to include in the pairwise distribution.
         """
         selected_places = set(places)
-        mask = pair_stats["PlaceID_x"].isin(selected_places) & pair_stats["PlaceID_y"].isin(
-            selected_places
-        )
+        mask = pair_stats["PlaceID_x"].isin(selected_places) & pair_stats[
+            "PlaceID_y"
+        ].isin(selected_places)
         means = pair_stats.loc[mask, "mean"]
         if len(means) == 0:
             return np.full(n_bins, np.nan)
@@ -380,10 +398,16 @@ def compute_shared_status_randomization(
             null_lower, null_median, null_upper = np.nan, np.nan, np.nan
             p_value = np.nan
             if len(draws):
-                null_lower, null_median, null_upper = np.percentile(draws, [2.5, 50, 97.5])
+                null_lower, null_median, null_upper = np.percentile(
+                    draws, [2.5, 50, 97.5]
+                )
                 if np.isfinite(observed[bin_index]):
-                    lower_tail = (np.sum(draws <= observed[bin_index]) + 1) / (len(draws) + 1)
-                    upper_tail = (np.sum(draws >= observed[bin_index]) + 1) / (len(draws) + 1)
+                    lower_tail = (np.sum(draws <= observed[bin_index]) + 1) / (
+                        len(draws) + 1
+                    )
+                    upper_tail = (np.sum(draws >= observed[bin_index]) + 1) / (
+                        len(draws) + 1
+                    )
                     p_value = min(1.0, 2 * min(lower_tail, upper_tail))
                     p_values[i, bin_index] = p_value
             results.append(
@@ -475,12 +499,17 @@ def plot_shared_status_randomized_communities(
             zorder=0,
         )
 
-        valid = np.isfinite(null_median) & np.isfinite(null_lower) & np.isfinite(null_upper)
+        valid = (
+            np.isfinite(null_median) & np.isfinite(null_lower) & np.isfinite(null_upper)
+        )
         ax.errorbar(
             centers[valid] - 0.015 + 0.2 * bin_width,
             null_median[valid],
             yerr=np.vstack(
-                [null_median[valid] - null_lower[valid], null_upper[valid] - null_median[valid]]
+                [
+                    null_median[valid] - null_lower[valid],
+                    null_upper[valid] - null_median[valid],
+                ]
             ),
             fmt="none",
             ecolor="k",
@@ -517,17 +546,21 @@ def plot_shared_status_randomized_communities(
         ax.set_xticks(bar_group_midpoints)
         ax.set_xticklabels(["0", "", "0.5", "", "1"])
         ax.xaxis.set_minor_locator(
-            FixedLocator([bar_group_midpoints[0], bar_group_midpoints[2], bar_group_midpoints[4]])
+            FixedLocator(
+                [bar_group_midpoints[0], bar_group_midpoints[2], bar_group_midpoints[4]]
+            )
         )
         ax.xaxis.set_minor_formatter(
             FuncFormatter(
-                lambda x, pos: "0"
-                if np.isclose(x, bar_group_midpoints[0])
-                else "0.5"
-                if np.isclose(x, bar_group_midpoints[2])
-                else "1"
-                if np.isclose(x, bar_group_midpoints[4])
-                else ""
+                lambda x, pos: (
+                    "0"
+                    if np.isclose(x, bar_group_midpoints[0])
+                    else (
+                        "0.5"
+                        if np.isclose(x, bar_group_midpoints[2])
+                        else "1" if np.isclose(x, bar_group_midpoints[4]) else ""
+                    )
+                )
             )
         )
         ax.tick_params(axis="x", which="minor", length=6, width=1.2)
@@ -537,6 +570,6 @@ def plot_shared_status_randomized_communities(
     fig.subplots_adjust(
         left=0.09, right=0.99, bottom=0.20, top=0.95, wspace=0.22, hspace=0.45
     )
-    output_file = Path(output_folder) / f"prob_{key}_community_structure.jpg"
+    output_file = Path(output_folder) / f"prob_{key}_community_structure.tiff"
     fig.savefig(output_file, dpi=400)
     print(f"Plot saved to {output_file}.", flush=True)
