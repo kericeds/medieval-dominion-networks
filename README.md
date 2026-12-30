@@ -6,7 +6,7 @@ The objective of this project is to investigate the coevolution of political dec
 
 More information on the project can be found [here](https://kericedotensnitker.com/research/medieval-expulsions/). 
 
-First results will be presented at the [2024 ASREC Conference at Chapman University](https://www.asrec.org/wp-content/uploads/2024/02/ASREC_2024_Preliminary_Program-V02.05..pdf).
+First results were presented at the [2024 ASREC Conference at Chapman University](https://www.asrec.org/wp-content/uploads/2024/02/ASREC_2024_Preliminary_Program-V02.05..pdf).
 
 # Installation
 
@@ -14,7 +14,9 @@ The package requires [poetry](https://python-poetry.org/). Make sure to have it 
 
 # Setup
 
-You need input data to make meaningful use of this package. The data will be published in the future. Interested parties can request access. 
+You need input data to make meaningful use of this package. The underlying data are published in replication files available here: [Replication Data for: The Diffusion of Exclusion: Medieval Expulsions of Jews](https://doi.org/10.7910/DVN/SCJL8I)
+
+The full replication materials for this project will be available at [Replication Data for: Networked Coevolution in Political Cultures](https://doi.org/10.7910/DVN/NJJABV) Running the main R script there will produce the input data.
 
 Specifically, you need a file that contains information on all nodes and one that contains information on all edges in the network. Both should be `.csv` files. The nodes-file should have the following structure:
 ```
