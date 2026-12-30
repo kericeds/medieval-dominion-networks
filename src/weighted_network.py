@@ -4,6 +4,10 @@ from collections.abc import Sequence
 from os import PathLike
 
 import networkx as nx
+import pandas as pd
+import numpy as np
+import igraph as ig
+import leidenalg
 
 from .network import Network
 
@@ -82,6 +86,19 @@ class WeightedNetwork(Network):
         """
 
         comms = nx.community.louvain_communities(self._G, seed=seed)
+        comms = sorted(comms, key=len, reverse=True)[:max_communities]
+
+        self._comms = comms
+
+    def compute_leiden(self, max_communities: int = 10):
+        """Detect communities using the Leiden algorithm and retain the largest requested groups.
+
+        Args:
+            max_communities: Maximum number of communities to keep.
+        """
+
+        g = ig.Graph.from_networkx(self._G)
+        comms = leidenalg.find_partition(g, leidenalg.ModularityVertexPartition)
         comms = sorted(comms, key=len, reverse=True)[:max_communities]
 
         self._comms = comms
